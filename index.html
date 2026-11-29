@@ -2,121 +2,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>บล็อก</title>
+<title>คลังแอป</title>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
-:root{--bg:#eef3ee;--ink:#1b2a24;--muted:#54655d;--line:#cdd9d0;--brand:#1f5c4a;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#14201b;--ink:#e8f0ea;--muted:#a5b8ad;--line:#2f4339;--brand:#7fd1b0;--on:#10201a}}
-body{background:var(--bg);color:var(--ink);font-family:'Sarabun',system-ui,sans-serif;line-height:1.75}
+:root{--bg:#f3f6f8;--surface:#fff;--ink:#16252d;--muted:#58707c;--line:#d5e0e6;--brand:#0b6e8a;--on:#fff;--accent:#ff7a1a}
+@media(prefers-color-scheme:dark){:root{--bg:#10191e;--surface:#18252c;--ink:#e6eef2;--muted:#9fb4bf;--line:#2b3d46;--brand:#5cc3df;--on:#08181e}}
+body{background:var(--bg);color:var(--ink);font-family:'Sarabun',system-ui,sans-serif;line-height:1.7}
 h1,h2,h3,.logo{font-family:'Prompt',system-ui,sans-serif;line-height:1.3}
 .muted{color:var(--muted)}.rule{border-color:var(--line)}
+.box{background:var(--surface);border:1px solid var(--line)}
 .btn{background:var(--brand);color:var(--on)}
-.txt p{font-size:1.125rem;line-height:1.95;margin-bottom:1.4rem}
-img{background:var(--line)}
+.chip{border:1px solid var(--line);background:var(--surface)}
+.chip.on{background:var(--brand);color:var(--on);border-color:var(--brand)}
+.nav a[aria-current=page]{border-bottom:3px solid var(--accent)}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
-<header class="max-w-5xl mx-auto px-5 py-6 flex items-center justify-between">
-  <a href="#" id="logo" class="logo text-xl font-semibold"></a>
-  <nav class="flex gap-6"><a href="#" class="hover:underline">หน้าแรก</a><a href="#about" class="hover:underline">เกี่ยวกับ</a></nav>
+<header class="box border-x-0 border-t-0">
+  <div class="max-w-5xl mx-auto px-5 py-4 flex flex-wrap items-center gap-x-8 gap-y-3">
+    <a href="#/" id="logo" class="logo text-2xl font-semibold"></a>
+    <nav class="nav flex gap-5">
+      <a data-k="home" href="#/">หน้าแรก</a><a data-k="apps" href="#/apps">แอป</a>
+      <a data-k="games" href="#/games">เกม</a><a data-k="news" href="#/news">ข่าว</a>
+    </nav>
+    <form onsubmit="go(event)" class="ml-auto w-full sm:w-64">
+      <input name="q" type="search" placeholder="ค้นหาแอปหรือเกม" class="chip w-full rounded-full px-4 py-2" style="color:var(--ink)">
+    </form>
+  </div>
 </header>
-<main id="app"></main>
-<footer id="foot" class="max-w-5xl mx-auto px-5 py-10 mt-10 border-t rule muted text-sm"></footer>
+<main id="app" class="max-w-5xl mx-auto px-5 pt-8 pb-10"></main>
+<footer class="box border-x-0 border-b-0">
+  <div class="max-w-5xl mx-auto px-5 py-8 grid sm:grid-cols-2 gap-6 text-sm">
+    <div><h3 class="font-medium mb-2">ส่วนที่ใช้บ่อย</h3>
+      <p class="flex flex-wrap gap-x-4"><a href="#/" class="hover:underline">หน้าแรก</a><a href="#/games" class="hover:underline">เกม</a><a href="#/apps" class="hover:underline">แอป</a><a href="#/page/request" class="hover:underline">ขอแอป</a><a href="#/page/report" class="hover:underline">แจ้งปัญหา</a></p></div>
+    <p id="copy" class="muted sm:text-right"></p>
+  </div>
+</footer>
 
 <script>
 /* ===================== แก้เฉพาะส่วนนี้ ===================== */
-const BLOG_NAME = 'สมุดบันทึกริมหน้าต่าง';
-const TAGLINE   = 'เรื่องเล็กๆ ในแต่ละวัน เล่าด้วยตัวหนังสือและภาพ';
+const SITE = 'คลังแอป';
+const CONTACT = 'contact@example.com';
 
-// photo = ลิงก์รูปปก (ลิงก์ตรงที่ลงท้ายด้วย .jpg/.png)
-// more  = รูปเพิ่มเติมในบทความ (ไม่ใส่ก็ได้)
-// ตอนนี้ใช้ลิงก์ตัวอย่างจาก picsum.photos เพื่อให้เห็นว่าระบบทำงาน ให้แทนด้วยลิงก์รูปของคุณ
-const POSTS = [
- { id:'coffee', title:'กาแฟแก้วแรกของวัน', tag:'ชีวิตประจำวัน', date:'22 พฤศจิกายน 2569',
-   photo:'https://picsum.photos/seed/coffee/800/500', alt:'ภาพประกอบเรื่องกาแฟ',
-   excerpt:'ก่อนเริ่มงาน ผมใช้เวลาสิบนาทีกับกาแฟร้อนๆ หนึ่งแก้ว และมันเปลี่ยนวันของผมได้มากกว่าที่คิด',
-   body:['ทุกเช้าผมตื่นก่อนคนอื่นในบ้านครึ่งชั่วโมง ต้มน้ำ บดเมล็ดกาแฟ แล้วยืนมองไอน้ำลอยขึ้นมา ช่วงเวลาสั้นๆ นี้เงียบที่สุดของวัน',
-         'พอจิบคำแรก ผมรู้สึกว่าวันนี้เริ่มต้นแล้วจริงๆ ถ้าคุณยังไม่มีกิจวัตรเช้าที่ชอบ ลองหาอะไรเล็กๆ มาเป็นของตัวเอง ไม่ต้องเป็นกาแฟก็ได้'],
-   more:['https://picsum.photos/seed/coffee2/800/500'] },
+// mk(id, type('app'|'game'), ชื่อ, หมวด, เวอร์ชัน, ขนาด, ผู้พัฒนา, คำโปรย, รายละเอียด, {ค่าอื่นที่อยากแก้})
+// ค่าอื่นที่ใส่ได้: icon (ลิงก์รูปไอคอน), shots (ลิงก์ภาพหน้าจอ), dl (ลิงก์ดาวน์โหลด), android, updated
+// ตอนนี้ icon/shots ใช้รูปสุ่มจาก picsum.photos เพื่อโชว์ว่าระบบดึงรูปจากลิงก์ได้ ให้แทนด้วยลิงก์รูปของคุณ
+const mk = (id,type,name,cat,ver,size,pub,tag,desc,x={}) => ({id,type,name,cat,ver,size,pub,tag,desc,
+  icon:`https://picsum.photos/seed/${id}/200/200`,
+  shots:[`https://picsum.photos/seed/${id}a/480/270`,`https://picsum.photos/seed/${id}b/480/270`],
+  android:'7.0 ขึ้นไป', updated:'20 พฤศจิกายน 2569', dl:'#', ...x});
 
- { id:'hill', title:'เดินขึ้นเขาตอนเช้าตรู่', tag:'เดินทาง', date:'15 พฤศจิกายน 2569',
-   photo:'https://picsum.photos/seed/hill/800/500', alt:'ภาพประกอบเรื่องเดินเขา',
-   excerpt:'ตีสี่ครึ่งอากาศเย็นจัด แต่ทางขึ้นเขาตอนนั้นเป็นของเราคนเดียว และพระอาทิตย์ไม่เคยทำให้ผิดหวัง',
-   body:['เราเริ่มเดินตอนฟ้ายังมืด เสียงที่ได้ยินมีแค่ลมหายใจและรองเท้าที่เหยียบลงบนดิน พอถึงครึ่งทาง ฟ้าด้านตะวันออกก็เริ่มเป็นสีส้มอ่อน',
-         'ที่ยอดเขา เราแบ่งขนมปังกันกินและดูแสงแรกไล่ความมืดออกไป ขากลับขาล้ามาก แต่ใจเบาอย่างประหลาด'],
-   more:[] },
-
- { id:'books', title:'หนังสือสามเล่มที่ผมอ่านซ้ำ', tag:'หนังสือ', date:'8 พฤศจิกายน 2569',
-   photo:'https://picsum.photos/seed/books/800/500', alt:'ภาพประกอบเรื่องหนังสือ',
-   excerpt:'ไม่ใช่ทุกเล่มที่ควรอ่านครั้งเดียว บางเล่มให้อะไรใหม่ทุกครั้งที่เปิดกลับมา',
-   body:['บนชั้นหนังสือของผมมีสามเล่มที่สันยับที่สุด ไม่ใช่เพราะดีที่สุด แต่เพราะผมกลับไปหามันทุกครั้งที่ชีวิตเปลี่ยนไป',
-         'ทุกครั้งที่อ่านซ้ำ ผมเจอประโยคที่ไม่เคยสังเกตมาก่อน ซึ่งจริงๆ แล้วคนที่เปลี่ยนไปคือผม ไม่ใช่หนังสือ'],
-   more:[] },
-
- { id:'noodles', title:'ก๋วยเตี๋ยวชามโปรดหน้าปากซอย', tag:'อาหาร', date:'1 พฤศจิกายน 2569',
-   photo:'https://picsum.photos/seed/noodles/800/500', alt:'ภาพประกอบเรื่องก๋วยเตี๋ยว',
-   excerpt:'ร้านเล็กๆ ที่ไม่มีป้ายชื่อ แต่คนต่อแถวทุกเที่ยง น้ำซุปชามนั้นมีอะไรดี',
-   body:['ร้านนี้มีโต๊ะแค่หกตัว ป้าเจ้าของร้านจำได้ว่าผมสั่งอะไรโดยที่ผมไม่ต้องพูด น้ำซุปใสแต่หอม เส้นเหนียวนุ่มกำลังดี',
-         'บางครั้งอาหารที่ดีที่สุดไม่ต้องหรูหรา แค่คนทำใส่ใจและเราได้นั่งกินแบบไม่ต้องรีบ'],
-   more:[] }
+const ITEMS = [
+ mk('pixel-notes','app','Pixel Notes','Productivity','3.2.1','48 MB','Fox Studio','จดโน้ตเร็ว เรียบง่าย ไม่มีโฆษณา','แอปจดโน้ตที่เปิดมาก็พิมพ์ได้ทันที จัดหมวดด้วยแท็ก ค้นหาได้เร็ว และซิงก์ข้ามอุปกรณ์'),
+ mk('daily-weather','app','Daily Weather Lite','Weather','2.8.0','21 MB','Cloud Nine','พยากรณ์อากาศรายชั่วโมงแบบอ่านง่าย','ดูอุณหภูมิ โอกาสฝนตก และคุณภาพอากาศของวันนี้ได้ในหน้าเดียว พร้อมวิดเจ็ตบนหน้าจอหลัก'),
+ mk('photo-tuner','app','Photo Tuner','Photography','5.1.4','96 MB','Lumen Lab','แต่งรูปด้วยฟิลเตอร์และเครื่องมือปรับแสง','ปรับแสง สี และความคมชัดได้ในไม่กี่ปุ่ม มีฟิลเตอร์สำเร็จรูปกว่า 40 แบบ'),
+ mk('beat-pocket','app','Beat Pocket','Music & Audio','1.9.7','35 MB','Fox Studio','เครื่องเล่นเพลงออฟไลน์เบาๆ','เล่นไฟล์เพลงในเครื่องได้ลื่น มีอีควอไลเซอร์และตัวตั้งเวลาปิดเพลง'),
+ mk('fox-runner','game','Fox Runner','Action','1.4.2','130 MB','Fox Studio','วิ่งหลบสิ่งกีดขวางกับเจ้าจิ้งจอก','เกมวิ่งแนวด่านสั้นๆ เล่นจบได้ในไม่กี่นาที เก็บเหรียญปลดล็อกตัวละครใหม่ได้เรื่อยๆ'),
+ mk('puzzle-garden','game','Puzzle Garden','Puzzle','2.0.5','82 MB','Leaf Games','จัดสวนไปพร้อมกับแก้ปริศนา','ต่อภาพและแก้ปริศนาเพื่อปลูกต้นไม้ให้สวนของคุณ มีมากกว่า 300 ด่าน'),
+ mk('tiny-racers','game','Tiny Racers','Racing','3.3.0','150 MB','Leaf Games','แข่งรถจิ๋วบนสนามสุดป่วน','รถเล็ก สนามใหญ่ ปรับแต่งรถได้เอง แข่งกับเพื่อนผ่านบลูทูธได้'),
+ mk('word-safari','game','Word Safari','Word','1.2.8','44 MB','Cloud Nine','เกมต่อคำผจญภัยในป่าใหญ่','ลากตัวอักษรต่อเป็นคำเพื่อปลดล็อกสัตว์ป่า เล่นสบายๆ ได้ทุกวัย')
 ];
 
-const ABOUT = ['บล็อกส่วนตัวที่เก็บเรื่องเล็กๆ จากชีวิตประจำวัน เช่น กาแฟตอนเช้า การเดินทาง หนังสือที่ชอบ และอาหารจานโปรด',
-               'เนื้อหาทั้งหมดเป็นข้อความตัวอย่าง แก้ในอาร์เรย์ POSTS ได้เลย'];
+const NEWS = [
+ {id:'n1',title:'รวมแอปจดบันทึกที่น่าลองในปีนี้',date:'25 พฤศจิกายน 2569',img:'https://picsum.photos/seed/n1/800/450',body:'แอปจดบันทึกที่ดีไม่จำเป็นต้องมีฟีเจอร์เยอะ แต่ต้องเปิดแล้วพิมพ์ได้ทันที เราลองมาหลายตัวแล้วสรุปมาให้ว่าตัวไหนเหมาะกับการใช้งานแบบไหน'},
+ {id:'n2',title:'5 เกมเล่นสบายๆ ระหว่างรอรถไฟ',date:'18 พฤศจิกายน 2569',img:'https://picsum.photos/seed/n2/800/450',body:'เกมที่เหมาะกับเวลาว่างสั้นๆ ควรเล่นจบได้ใน 3 นาทีและไม่ต้องใช้สมาธิมาก ลองดู 5 เกมที่เราคัดมา'},
+ {id:'n3',title:'วิธีประหยัดพื้นที่เครื่องโดยไม่ต้องลบแอป',date:'10 พฤศจิกายน 2569',img:'https://picsum.photos/seed/n3/800/450',body:'ก่อนจะลบแอปที่ชอบ ลองล้างแคช ย้ายรูปไปคลาวด์ และเลือกใช้แอปเวอร์ชันเบาแทนดูก่อน'}
+];
+
+const PAGES = {
+ request:{t:'ขอแอปหรือเกม',b:`อยากให้เพิ่มแอปหรือเกมตัวไหน ส่งชื่อมาที่ ${CONTACT} ได้เลย`},
+ report:{t:'แจ้งปัญหา',b:`พบลิงก์เสียหรือข้อมูลผิดพลาด แจ้งมาที่ ${CONTACT} พร้อมบอกชื่อหน้าที่พบ`}
+};
 /* ===================== ส่วนล่างไม่ต้องแก้ ===================== */
 
-const FALLBACK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500"><rect width="800" height="500" fill="#cdd9d0"/><text x="400" y="260" font-size="32" text-anchor="middle" fill="#54655d" font-family="sans-serif">ไม่พบรูปภาพ</text></svg>');
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hue = s => [...s].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+// รูปโหลดไม่ขึ้น → แสดงกรอบสีพร้อมตัวอักษรแรกของชื่อแทน
+window.FB = n => 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(${hue(n)} 50% 42%)"/><text x="50" y="66" font-size="50" text-anchor="middle" fill="#fff" font-family="sans-serif">${esc((n||'?')[0])}</text></svg>`);
+const img = (src,alt,cls) => `<img src="${esc(src||FB(alt))}" alt="${esc(alt)}" loading="lazy" onerror="this.onerror=null;this.src=FB(this.alt)" class="${cls}">`;
 
-// รูปโหลดไม่ขึ้นหรือลืมใส่ลิงก์ → ขึ้นกรอบเทาแทน หน้าเว็บไม่พัง
-const pic = (src, alt, cls='') =>
-  `<img src="${src||FALLBACK}" alt="${alt}" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK" class="w-full aspect-[8/5] object-cover rounded-3xl ${cls}">`;
+const card = a => `<a href="#/app/${a.id}" class="box rounded-2xl p-4 flex gap-4 items-center hover:border-[var(--brand)]">
+  ${img(a.icon,a.name,'w-16 h-16 rounded-2xl object-cover shrink-0')}
+  <div class="min-w-0"><h3 class="font-medium truncate">${esc(a.name)}</h3>
+  <p class="muted text-sm">v${esc(a.ver)} · ${esc(a.size)} · ${esc(a.cat)}</p>
+  <p class="text-sm truncate">${esc(a.tag)}</p></div></a>`;
+const grid = l => `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${l.map(card).join('')}</div>`;
+const newsCard = n => `<a href="#/news/${n.id}" class="block group">${img(n.img,n.title,'w-full aspect-video object-cover rounded-2xl')}
+  <p class="muted text-sm mt-3">${n.date}</p><h3 class="text-lg font-medium group-hover:underline">${esc(n.title)}</h3></a>`;
 
-const card = p => `<a href="#${p.id}" class="block group">${pic(p.photo,p.alt)}
-  <p class="muted text-sm mt-4">${p.tag} · ${p.date}</p>
-  <h3 class="text-xl font-medium mt-1 group-hover:underline">${p.title}</h3>
-  <p class="muted mt-2">${p.excerpt}</p></a>`;
+const home = () => `
+<section><h1 class="text-4xl md:text-5xl font-semibold">${SITE}</h1>
+  <p class="muted mt-3 text-lg max-w-xl">รวมแอปและเกมน่าสนใจ พร้อมข้อมูลเวอร์ชัน ขนาดไฟล์ และรายละเอียดครบ</p>
+  <div class="flex gap-3 mt-6"><a href="#/games" class="btn px-6 py-2 rounded-full font-medium">เกม</a><a href="#/apps" class="chip px-6 py-2 rounded-full font-medium">แอป</a></div></section>
+<h2 class="text-2xl font-semibold mt-12 mb-5">อัปเดตล่าสุด</h2>${grid(ITEMS.slice(0,6))}
+<h2 class="text-2xl font-semibold mt-12 mb-5">ข่าวและบทความ</h2>
+<div class="grid sm:grid-cols-3 gap-6">${NEWS.map(newsCard).join('')}</div>`;
 
-const home = () => { const [f,...r] = POSTS; return `
-<section class="max-w-5xl mx-auto px-5 pt-8 pb-10">
-  <h1 class="text-4xl md:text-5xl font-semibold">${BLOG_NAME}</h1>
-  <p class="muted mt-4 text-lg max-w-xl">${TAGLINE}</p></section>
-<section class="max-w-5xl mx-auto px-5 pb-14 grid md:grid-cols-2 gap-8 items-center">
-  <a href="#${f.id}">${pic(f.photo,f.alt)}</a>
-  <div><p class="muted text-sm">${f.tag} · ${f.date}</p>
-    <h2 class="text-3xl font-semibold mt-2">${f.title}</h2>
-    <p class="muted mt-4 text-lg">${f.excerpt}</p>
-    <a href="#${f.id}" class="btn inline-block mt-6 px-6 py-3 rounded-full font-medium">อ่านเรื่องนี้</a></div></section>
-<section class="max-w-5xl mx-auto px-5 pt-10 border-t rule">
-  <h2 class="text-2xl font-semibold">เรื่องล่าสุด</h2>
-  <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-8">${r.map(card).join('')}</div></section>`; };
+const listView = (type,cat) => {
+  const base = ITEMS.filter(x=>x.type===type), cats = [...new Set(base.map(x=>x.cat))];
+  const path = type==='game'?'games':'apps', shown = cat?base.filter(x=>x.cat===cat):base;
+  return `<h1 class="text-3xl font-semibold">${type==='game'?'เกม':'แอป'}</h1>
+  <div class="flex flex-wrap gap-2 mt-5">${[['','ทั้งหมด'],...cats.map(c=>[c,c])].map(([c,l])=>
+    `<a href="#/${path}${c?'/'+encodeURIComponent(c):''}" class="chip rounded-full px-4 py-1 text-sm ${c===(cat||'')?'on':''}">${esc(l)}</a>`).join('')}</div>
+  <div class="mt-6">${shown.length?grid(shown):'<p class="muted">ยังไม่มีรายการในหมวดนี้</p>'}</div>`;
+};
 
-const post = i => {
-  const p = POSTS[i], a = POSTS[(i+POSTS.length-1)%POSTS.length], b = POSTS[(i+1)%POSTS.length];
-  return `<article class="max-w-2xl mx-auto px-5 pt-6">
-  <a href="#" class="muted text-sm hover:underline">← กลับหน้าแรก</a>
-  <p class="muted text-sm mt-8">${p.tag} · ${p.date}</p>
-  <h1 class="text-4xl md:text-5xl font-semibold mt-2">${p.title}</h1>
-  <div class="mt-8">${pic(p.photo,p.alt)}</div>
-  <div class="txt mt-8">${p.body.map(t=>`<p>${t}</p>`).join('')}</div>
-  ${(p.more||[]).map(u=>pic(u,p.alt,'mb-6')).join('')}
-  <nav class="grid grid-cols-2 gap-6 mt-14 pt-8 border-t rule">
-    <a href="#${a.id}" class="hover:underline"><span class="muted text-sm block">เรื่องก่อนหน้า</span>${a.title}</a>
-    <a href="#${b.id}" class="hover:underline text-right"><span class="muted text-sm block">เรื่องถัดไป</span>${b.title}</a>
-  </nav></article>`; };
+const detail = a => {
+  const more = ITEMS.filter(x=>x.pub===a.pub&&x.id!==a.id), g = a.type==='game';
+  return `<a href="#/${g?'games':'apps'}" class="muted text-sm hover:underline">← ${g?'เกมทั้งหมด':'แอปทั้งหมด'}</a>
+  <div class="flex gap-5 items-center mt-6">${img(a.icon,a.name,'w-24 h-24 rounded-3xl object-cover shrink-0')}
+    <div><h1 class="text-3xl font-semibold">${esc(a.name)}</h1><p class="muted">v${esc(a.ver)} · ${esc(a.size)}</p><p>${esc(a.tag)}</p></div></div>
+  <a href="${esc(a.dl)}" target="_blank" rel="noopener" class="btn inline-block mt-6 px-8 py-3 rounded-full font-medium">ดาวน์โหลด (${esc(a.size)})</a>
+  <dl class="box rounded-2xl mt-8 p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+    ${[['ผู้พัฒนา',a.pub],['หมวดหมู่',a.cat],['ต้องใช้ Android',a.android],['อัปเดตล่าสุด',a.updated]].map(([k,v])=>`<div><dt class="muted">${k}</dt><dd class="font-medium">${esc(v)}</dd></div>`).join('')}</dl>
+  <h2 class="text-xl font-semibold mt-10">รายละเอียด</h2><p class="mt-3 text-lg">${esc(a.desc)}</p>
+  <h2 class="text-xl font-semibold mt-10">ภาพหน้าจอ</h2>
+  <div class="flex gap-4 overflow-x-auto mt-4 pb-2">${a.shots.map((s,i)=>img(s,`${a.name} ภาพที่ ${i+1}`,'h-48 aspect-video object-cover rounded-2xl shrink-0')).join('')}</div>
+  ${more.length?`<h2 class="text-xl font-semibold mt-10 mb-4">จากผู้พัฒนาเดียวกัน</h2>${grid(more)}`:''}`;
+};
 
-const about = () => `<section class="max-w-2xl mx-auto px-5 pt-6">
-  <h1 class="text-4xl md:text-5xl font-semibold">เกี่ยวกับบล็อก</h1>
-  <div class="txt mt-8">${ABOUT.map(t=>`<p>${t}</p>`).join('')}</div></section>`;
+const newsList = () => `<h1 class="text-3xl font-semibold">ข่าวและบทความ</h1><div class="grid sm:grid-cols-3 gap-6 mt-8">${NEWS.map(newsCard).join('')}</div>`;
+const newsDetail = n => `<article class="max-w-2xl mx-auto"><a href="#/news" class="muted text-sm hover:underline">← ข่าวทั้งหมด</a>
+  <p class="muted text-sm mt-6">${n.date}</p><h1 class="text-3xl md:text-4xl font-semibold mt-1">${esc(n.title)}</h1>
+  <div class="mt-6">${img(n.img,n.title,'w-full aspect-video object-cover rounded-3xl')}</div><p class="mt-6 text-lg">${esc(n.body)}</p></article>`;
+const searchView = q => { const k=q.toLowerCase(), r=ITEMS.filter(x=>[x.name,x.cat,x.pub,x.tag].join(' ').toLowerCase().includes(k));
+  return `<h1 class="text-2xl font-semibold mb-6">ผลการค้นหา “${esc(q)}”</h1>${r.length?grid(r):'<p class="muted">ไม่พบรายการที่ตรงกับคำค้น</p>'}`; };
+const staticPage = p => `<div class="max-w-2xl"><h1 class="text-3xl font-semibold">${p.t}</h1><p class="mt-4 text-lg">${esc(p.b)}</p></div>`;
+
+function go(e){ e.preventDefault(); const q=e.target.q.value.trim(); if(q) location.hash='#/search/'+encodeURIComponent(q); }
 
 function route(){
-  const h = location.hash.slice(1), i = POSTS.findIndex(p=>p.id===h);
-  document.getElementById('app').innerHTML = i>=0 ? post(i) : h==='about' ? about() : home();
+  const [r,a,b] = location.hash.slice(2).split('/').map(decodeURIComponent);
+  let html, key='home';
+  const item = r==='app' ? ITEMS.find(x=>x.id===a) : null;
+  if(item){ html=detail(item); key=item.type==='game'?'games':'apps'; }
+  else if(r==='apps'){ html=listView('app',a); key='apps'; }
+  else if(r==='games'){ html=listView('game',a); key='games'; }
+  else if(r==='news'){ const n=NEWS.find(x=>x.id===a); html=n?newsDetail(n):newsList(); key='news'; }
+  else if(r==='search'){ html=searchView(a||''); }
+  else if(r==='page' && PAGES[a]){ html=staticPage(PAGES[a]); key=''; }
+  else html=home();
+  document.getElementById('app').innerHTML = html;
+  document.querySelectorAll('.nav a').forEach(x=>x.dataset.k===key?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   scrollTo(0,0);
 }
-document.title = BLOG_NAME;
-document.getElementById('logo').textContent = BLOG_NAME;
-document.getElementById('foot').textContent = '© 2569 ' + BLOG_NAME;
+document.title = SITE;
+document.getElementById('logo').textContent = SITE;
+document.getElementById('copy').textContent = '© 2569 ' + SITE;
 addEventListener('hashchange', route); route();
 </script>
 </body>
